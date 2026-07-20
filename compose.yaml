@@ -1,0 +1,36 @@
+services:
+  sp-bootleg-downloader:
+    image: ryaneford/sp-bootleg-downloader:latest
+    container_name: sp-bootleg-downloader
+    restart: unless-stopped
+    ports:
+      - '3999:3999'
+    volumes:
+      - ./downloads:/data/downloads
+      - ./cache:/data/cache
+    environment:
+      - PORT=3999
+      # Optional: SSH-transfer finished bootlegs to a NAS/server
+      - SP_SSH_HOST=${SP_SSH_HOST:-}
+      - SP_SSH_USER=${SP_SSH_USER:-admin}
+      - SP_SSH_PASS=${SP_SSH_PASS:-}
+      - SP_SSH_REMOTE_DIR=${SP_SSH_REMOTE_DIR:-/downloads}
+      # Optional: recently-added widget + share links from a Navidrome instance
+      - ND_BASE=${ND_BASE:-}
+      - ND_USER=${ND_USER:-}
+      - ND_PASS=${ND_PASS:-}
+      # Optional: identifies requests to the MusicBrainz API per their usage policy
+      - CONTACT_EMAIL=${CONTACT_EMAIL:-}
+      - FLARESOLVERR_URL=http://flaresolverr:8191/v1
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    restart: unless-stopped
+    tmpfs:
+      - /tmp:size=2g
+    environment:
+      - LOG_LEVEL=info
